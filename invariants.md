@@ -174,11 +174,41 @@ w_(t+1) = w_t + η * (y_t - o_t) * h_t  目標 y_t = x_t に近づける学習
 
 自然勾配では、更新をフィッシャー情報量で割る。w = c v のような線形の書き換えでは、v での更新を w に戻すと c が消え、どの c でも同じ更新になる。一般の滑らかな書き換えでは、更新の幅を小さくした極限で、近似的に変わらない（Amari 1998、Martens 2020）。
 
-### 4.4 この節のまとめ
+### 4.4 段の数を増やす、連続にする
+
+重みと状態の 2 段は、時間尺度の違う変数を並べた、いちばん簡単な場合である。段はいくつにでも増やせる。
+
+- 脳のシナプスのモデルには、一つのシナプスに隠れた変数を鎖のようにつないだものがある。先頭の変数が重みで、後ろの変数ほどゆっくり変わる。この作りでは、記憶が指数関数ではなく、べき乗でゆっくり減る（Fusi, Drew & Abbott 2005、Benna & Fusi 2016）。
+- 機械学習でも、更新の頻度が段階的に遅くなる部品を連ね、記憶を短期と長期の二つに分けずに扱う提案がある（Behrouz et al. 2025 の Continuum Memory System）。
+
+段を増やす効果を、簡単な計算で確かめた（timescale_levels.py）。時間尺度が 1, 2, 4, …, 2^(m−1) の m 個の段に、同じ入力を与える。時間尺度 τ の段の寄与を τ^(−1/2) に比例させ、一つの入力の影響が時間とともにどう減るかを、全段の和として求めた。下の表は、減り方の指数が −0.5 から 0.1 以内に収まる、いちばん長い範囲である。
+
+| 段の数 | いちばん遅い段の時間尺度 | t^(−1/2) に近い減り方が続く範囲 | 範囲の幅 |
+| --- | --- | --- | --- |
+| 2 | 2 | 0.53〜0.80 | 0.2 桁 |
+| 3 | 4 | 0.66〜1.05 | 0.2 桁 |
+| 10 | 512 | 1.4〜16 | 1.1 桁 |
+| 20 | 約 52 万 | 1.5〜約 1.7 万 | 4.0 桁 |
+| 100 | 約 6×10^29 | 1.5〜約 2×10^28 | 28.1 桁 |
+
+段が 2〜3 では、影響は指数関数的にすぐ消え、べき乗で減る範囲はほとんどない。段を一つ足すごとに、範囲はおよそ 2 倍（0.3 桁）伸びる。
+
+段を無限にして、時間尺度を連続に分布させることもできる。外から見た記憶の減り方は、各時間尺度の指数関数的な減り方を、その分布で重ね合わせたものになる。べき乗の減り方は、ちょうどこの形で書ける。
+
+```text
+t^(−α) = (1 / Γ(α)) ∫_0^∞ s^(α−1) e^(−s t) ds     s は減る速さ（時間尺度の逆数）
+```
+
+人の忘却もべき乗に近いと報告されている（Wixted & Ebbesen 1991）。一方で、一つひとつは指数関数的に忘れる記憶が、いろいろな速さで混ざって平均された結果ではないか、という指摘もある（Anderson & Tweney 1997）。外から見た減り方だけでは、一つの連続な仕組みと、速さの違う多くの仕組みの混ざりを区別しにくい。外から見えるのは記憶の減り方だけで、それを何が担うかは見えない、という 4.1 の結論の例である。
+
+段の数は記述の選び方であり、変わらないのは時間尺度の分布と、外から見た記憶の減り方である。時間尺度が連続に並ぶと、重みと状態の境目は、分布のどこで切るかという選び方になる。
+
+### 4.5 この節のまとめ
 
 - 重みの変わる速さは、ネットワークが計算する関数の性質ではない。学習の規則とパラメータの取り方を含めた、系全体の性質である。
 - 系全体を固定すれば、時間尺度は二つの段階で記述によらない量になる。座標の変更に対してはリャプノフ指数が、内部の作りの変更に対しては外から見た記憶の減り方が変わらない。
 - 「重みも状態も、変化しやすさが違うだけ」という見方は、外から見た記憶については成り立つ。外から見えるのは記憶の減り方だけで、それを重みが担うか状態が担うかは見えない。二つが別のものとして見えるのは、時間尺度に大きな差があるときである。
+- 重みと状態の 2 段は、時間尺度の連なりのいちばん簡単な場合である。段はいくつにでも増やせ、連続にもできる。境目が決まるのは、時間尺度に大きな開きがあるときだけである。
 - ここで測ったのは、学習が落ち着いた後の定常な段階である。
 
 ## 5. 境界を動かしたときの関係
@@ -246,7 +276,7 @@ I(X; S, E) = I(X; S) + I(X; E | S)
 
 ## 7. 確かめた範囲と進め方
 
-2 節、4.1、5.2 は、各分野で標準的な結果を、出典とともにまとめたものである。出典の書誌情報は確かめたが、各論文の証明や条件の細部は、まだ一つずつは確かめていない。2.1 と 2.2 の数値は計算して確かめた。4.2 と 4.3 の数値は learning_timescales.py で、5.3 の数値は boundary_information.py で計算した。
+2 節、4.1、4.4 の文献の部分、5.2 は、各分野で標準的な結果を、出典とともにまとめたものである。出典の書誌情報は確かめたが、各論文の証明や条件の細部は、まだ一つずつは確かめていない。2.1 と 2.2 の数値は計算して確かめた。4.2 と 4.3 の数値は learning_timescales.py で、4.4 の数値は timescale_levels.py で、5.3 の数値は boundary_information.py で計算した。
 
 今後は 6 節の問いについて、既存研究をさらに調べる。答えが出ていない部分は、証明か小さな計算で確かめる。
 
@@ -276,6 +306,11 @@ I(X; S, E) = I(X; S) + I(X; E | S)
 - Dinh, L., Pascanu, R., Bengio, S., & Bengio, Y. (2017). Sharp minima can generalize for deep nets. https://arxiv.org/abs/1703.04933
 - Amari, S. (1998). Natural gradient works efficiently in learning. Neural Computation, 10(2), 251–276. https://doi.org/10.1162/089976698300017746
 - Martens, J. (2020). New insights and perspectives on the natural gradient method. Journal of Machine Learning Research. https://arxiv.org/abs/1412.1193
+- Fusi, S., Drew, P. J., & Abbott, L. F. (2005). Cascade models of synaptically stored memories. Neuron, 45(4), 599–611. https://doi.org/10.1016/j.neuron.2005.02.001
+- Benna, M. K., & Fusi, S. (2016). Computational principles of synaptic memory consolidation. Nature Neuroscience, 19(12), 1697–1706. https://doi.org/10.1038/nn.4401
+- Behrouz, A., Razaviyayn, M., Zhong, P., & Mirrokni, V. (2025). Nested learning: The illusion of deep learning architectures. https://arxiv.org/abs/2512.24695
+- Wixted, J. T., & Ebbesen, E. B. (1991). On the form of forgetting. Psychological Science, 2(6), 409–415. https://doi.org/10.1111/j.1467-9280.1991.tb00175.x
+- Anderson, R. B., & Tweney, R. D. (1997). Artifactual power curves in forgetting. Memory & Cognition, 25(5), 724–730. https://doi.org/10.3758/BF03211315
 - Esposito, M., Lindenberg, K., & Van den Broeck, C. (2010). Entropy production as correlation between system and reservoir. New Journal of Physics, 12, 013013. https://doi.org/10.1088/1367-2630/12/1/013013
 - Reeb, D., & Wolf, M. M. (2014). An improved Landauer principle with finite-size corrections. New Journal of Physics, 16, 103011. https://doi.org/10.1088/1367-2630/16/10/103011
 - Bennett, C. H. (2003). Notes on Landauer's principle, reversible computation, and Maxwell's Demon. Studies in History and Philosophy of Modern Physics, 34, 501–510. https://arxiv.org/abs/physics/0210005
