@@ -1,6 +1,16 @@
 # 記述を変えても変わらないもの
 
-システムを記述するとき、何を状態と呼ぶか、どこに境界を引くか、同じ働きを記憶と見るか通信と見るかは、記述する側が選べる。このノートでは、記述の変え方を指定したうえで、それでも変わらないものは何かを調べる。
+システムを記述するとき、何を状態と呼ぶか、どこに境界を引くか、何を一つの部分とみなすか、同じ働きを記憶と見るか通信と見るかは、記述する側が選べる。このノートでは、記述の変え方を指定したうえで、それでも変わらないものは何かを調べる。
+
+## 要旨
+
+ここまでに分かったことは、次のとおりである。
+
+- **区別の多くは、書き方の選び方である**：重みと状態、記憶と通信、記憶と処理、内部と外部の区別は、記述の変え方で入れ替わる。変わらないのは、時間尺度の並び、情報の量、外から見た振る舞い、物理の法則が決める下限などである（2、3 節）。記憶は時間方向の通信路、接続は空間方向の通信路と見なせる（2.5）。
+- **重みと状態の違いは、変わる速さの違いである**：外から見えるのは記憶の減り方だけで、それを重みが担うか状態が担うかは見えない。段はいくつにでも増やせ、連続にもできる。二つがはっきり分かれるのは、時間尺度に大きな開きがあるときだけである。重みの変わる速さは、計算する関数ではなく、学習の規則とパラメータの取り方で決まる（4 節）。
+- **情報の合計は保存され、境界はその分け前を決めるだけである**：全体が元に戻せる規則で動くなら、過去の出来事についての情報の合計は変わらない。忘れるとは、情報が境界の外へ移ることである（5 節）。
+- **保存されるのは合計で、取り出しやすさではない**：取り出しやすさは、どれだけ集める必要があるか（通信）、どれだけ計算が要るか、読み方を学ぶのがどれだけ難しいかで決まる。情報が散らばる速さは、接続で決まる（6、9 節）。
+- **部分の数は書き方によらず、どれが部分かは読み手による**：部分がいくつあるかは、時間尺度の開きから、書き方によらずに分かる。どの変数がどの部分かは、書き方による。読み手を含めて考えれば、部分とは読み手が一度に読み取る単位であり、取り出しやすさは書き方によらない量になる（7、8 節）。
 
 ## 1. 問い
 
@@ -118,6 +128,7 @@
 | 記憶と通信 | 観測者の立場の変更（2.5） | 時空の間隔、書いてから読む順序、運ばれる情報の量 |
 | 記憶と処理 | 同じ更新を、どの働きとして読むか | 過去について残っている情報の量、捨てられる情報の量と、そのコストの下限 |
 | 内部と外部 | 境界の引き直し（2.9） | システムと環境を合わせた振る舞い、内と外の情報の合計（5 節） |
+| 部分の分け方 | 部分を混ぜる書き換え（6.2） | 部分の数（時間尺度の開き。7 節）、読み手を含めた取り出しやすさ（8 節） |
 
 記憶と処理の例として、累積和の更新 `s_next = s + x` を考える。過去の合計が残る点に着目すれば記憶、次の合計を求める点に着目すれば処理と読める。どちらと読んでも、過去の入力について s に残っている情報の量と、更新で捨てられる情報（個々の入力の値）は同じである。捨てた情報には、実現方法によらないコストの下限がある（2.7）。
 
@@ -305,7 +316,7 @@ I(X; S, E) = I(X; S) + I(X; E | S)
 
 したがって、取り出しやすさは、部分を混ぜる記述の変更では変わる。変わらないのは、部分ごとに値を付け替える変更と、部分の順番の入れ替えである。取り出しやすさは情報そのものの性質ではなく、何を一つの部分とみなすかを決めて初めて決まる量である。
 
-部分の分け方は、自由に選べるとは限らない。物理では、相互作用が近くのものどうしで起きるため、一度に見られる範囲が自然に決まる。ハミルトニアンだけから、系と環境の分け方を選ぶ方法も提案されている（Carroll & Singh 2021）。
+部分の分け方は、自由に選べるとは限らない。物理では、相互作用が近くのものどうしで起きるため、一度に見られる範囲が自然に決まる。ハミルトニアンだけから、系と環境の分け方を選ぶ方法も提案されている（Carroll & Singh 2021）。部分の分け方が何で決まるかは、7 節と 8 節で調べる。
 
 ### 6.3 集める量（通信）と、計算の量
 
@@ -347,7 +358,7 @@ N = 128 のときの、集める必要があるビットの数（20 回の試行
 
 - 情報の合計が同じでも、取り出しやすさは大きく違いうる。
 - 取り出しやすさは、部分の分け方を決めて初めて決まる。部分を混ぜる記述の変更では変わり、部分ごとの付け替えでは変わらない。
-- 取り出しやすさには、集める量（通信）と、計算の量の二つの面がある。
+- 取り出しやすさには、集める量（通信）と、計算の量という面がある。学習する読み手には、読み方を学ぶ難しさという面も加わる（9 節）。
 - 接続は空間方向の通信路で、どの通信ができるかを決める。記憶は時間方向の通信路である（2.5）。接続が近くどうしだけなら情報はゆっくり散らばり、誰とでもつながっていれば速く散らばる。
 - この見方では、4 節は時間方向の通信路の性質（時間尺度）を、6.4 は空間方向の通信路の性質（つながり方）を調べたことになる。システムは、処理をする所を、時間方向と空間方向の通信路でつないだものとして書ける。
 
@@ -461,58 +472,58 @@ k 個の排他的論理和では、そのうち k − 1 個までを見ても、
 
 ## 参考文献
 
-- Klein, F. (1872). A comparative review of recent researches in geometry. Haskell による英訳（1893）. https://arxiv.org/abs/0807.3161
+- Amari, S. (1998). Natural gradient works efficiently in learning. Neural Computation, 10(2), 251–276. https://doi.org/10.1162/089976698300017746
+- Anderson, R. B., & Tweney, R. D. (1997). Artifactual power curves in forgetting. Memory & Cognition, 25(5), 724–730. https://doi.org/10.3758/BF03211315
+- Arnold, L. (1998). Random Dynamical Systems. Springer.
+- Barak, B., Edelman, B. L., Goel, S., Kakade, S., Malach, E., & Zhang, C. (2022). Hidden progress in deep learning: SGD learns parities near the computational limit. Advances in Neural Information Processing Systems. https://arxiv.org/abs/2207.08799
+- Barlow, H. B. (1961). Possible principles underlying the transformations of sensory messages. In W. A. Rosenblith (Ed.), Sensory Communication (pp. 217–234). MIT Press. https://doi.org/10.7551/mitpress/9780262518420.003.0013
+- Behrouz, A., Razaviyayn, M., Zhong, P., & Mirrokni, V. (2025). Nested learning: The illusion of deep learning architectures. https://arxiv.org/abs/2512.24695
+- Benna, M. K., & Fusi, S. (2016). Computational principles of synaptic memory consolidation. Nature Neuroscience, 19(12), 1697–1706. https://doi.org/10.1038/nn.4401
+- Bennett, C. H. (1973). Logical reversibility of computation. IBM Journal of Research and Development, 17(6), 525–532. https://doi.org/10.1147/rd.176.0525
+- Bennett, C. H. (2003). Notes on Landauer's principle, reversible computation, and Maxwell's Demon. Studies in History and Philosophy of Modern Physics, 34, 501–510. https://arxiv.org/abs/physics/0210005
+- Bernstein, E., & Vazirani, U. (1997). Quantum complexity theory. SIAM Journal on Computing, 26(5), 1411–1473.
+- Blum, A., Furst, M., Jackson, J., Kearns, M., Mansour, Y., & Rudich, S. (1994). Weakly learning DNF and characterizing statistical query learning using Fourier analysis. Proceedings of the 26th Annual ACM Symposium on Theory of Computing, 253–262. https://doi.org/10.1145/195058.195147
+- Boyd, S., & Chua, L. (1985). Fading memory and the problem of approximating nonlinear operators with Volterra series. IEEE Transactions on Circuits and Systems, 32(11), 1150–1161. https://doi.org/10.1109/TCS.1985.1085649
+- Bérut, A., et al. (2012). Experimental verification of Landauer's principle linking information and thermodynamics. Nature, 483, 187–189. https://doi.org/10.1038/nature10872
+- Carroll, S. M., & Singh, A. (2021). Quantum mereology: Factorizing Hilbert space into subsystems with quasi-classical dynamics. Physical Review A, 103, 022213. https://arxiv.org/abs/2005.12938
 - Coecke, B., Fritz, T., & Spekkens, R. W. (2016). A mathematical theory of resources. Information and Computation, 250, 59–86. https://arxiv.org/abs/1409.5531
-- Kraskov, A., Stögbauer, H., & Grassberger, P. (2004). Estimating mutual information. Physical Review E, 69, 066138. https://arxiv.org/abs/cond-mat/0305641
-- Eichhorn, R., Linz, S. J., & Hänggi, P. (2001). Transformation invariance of Lyapunov exponents. Chaos, Solitons & Fractals, 12(8), 1377–1383. https://doi.org/10.1016/S0960-0779(00)00120-X
+- Dinh, L., Pascanu, R., Bengio, S., & Bengio, Y. (2017). Sharp minima can generalize for deep nets. https://arxiv.org/abs/1703.04933
 - Eckmann, J.-P., & Ruelle, D. (1985). Ergodic theory of chaos and strange attractors. Reviews of Modern Physics, 57, 617–656. https://doi.org/10.1103/RevModPhys.57.617
+- Eichhorn, R., Linz, S. J., & Hänggi, P. (2001). Transformation invariance of Lyapunov exponents. Chaos, Solitons & Fractals, 12(8), 1377–1383. https://doi.org/10.1016/S0960-0779(00)00120-X
+- Esposito, M., Lindenberg, K., & Van den Broeck, C. (2010). Entropy production as correlation between system and reservoir. New Journal of Physics, 12, 013013. https://doi.org/10.1088/1367-2630/12/1/013013
+- Fusi, S., Drew, P. J., & Abbott, L. F. (2005). Cascade models of synaptically stored memories. Neuron, 45(4), 599–611. https://doi.org/10.1016/j.neuron.2005.02.001
+- Harlow, D., & Hayden, P. (2013). Quantum computation vs. firewalls. Journal of High Energy Physics, 2013(06), 085. https://arxiv.org/abs/1301.4504
+- Hayden, P., & Preskill, J. (2007). Black holes as mirrors: quantum information in random subsystems. Journal of High Energy Physics, 2007(09), 120. https://arxiv.org/abs/0708.4025
+- Horowitz, J. M., & Esposito, M. (2014). Thermodynamics with continuous information flow. Physical Review X, 4, 031015. https://doi.org/10.1103/PhysRevX.4.031015
+- Kalman, R. E. (1963). Mathematical description of linear dynamical systems. Journal of the SIAM, Series A: Control, 1(2), 152–192. https://doi.org/10.1137/0301010
+- Kearns, M. (1998). Efficient noise-tolerant learning from statistical queries. Journal of the ACM, 45(6), 983–1006. https://doi.org/10.1145/293347.293351
+- Kirchhoff, M., Parr, T., Palacios, E., Friston, K., & Kiverstein, J. (2018). The Markov blankets of life: autonomy, active inference and the free energy principle. Journal of the Royal Society Interface, 15(138), 20170792. https://doi.org/10.1098/rsif.2017.0792
+- Klein, F. (1872). A comparative review of recent researches in geometry. Haskell による英訳（1893）. https://arxiv.org/abs/0807.3161
+- Krakauer, D., Bertschinger, N., Olbrich, E., Flack, J. C., & Ay, N. (2020). The information theory of individuality. Theory in Biosciences, 139(2), 209–223. https://doi.org/10.1007/s12064-020-00313-7
+- Kraskov, A., Stögbauer, H., & Grassberger, P. (2004). Estimating mutual information. Physical Review E, 69, 066138. https://arxiv.org/abs/cond-mat/0305641
+- Landauer, R. (1961). Irreversibility and heat generation in the computing process. IBM Journal of Research and Development, 5(3), 183–191. https://doi.org/10.1147/rd.53.0183
+- Laughlin, S. (1981). A simple coding procedure enhances a neuron's information capacity. Zeitschrift für Naturforschung C, 36(9–10), 910–912. https://doi.org/10.1515/znc-1981-9-1040
+- Li, M., & Vitányi, P. An Introduction to Kolmogorov Complexity and Its Applications. Springer.
+- Lieb, E. H., & Robinson, D. W. (1972). The finite group velocity of quantum spin systems. Communications in Mathematical Physics, 28(3), 251–257. https://doi.org/10.1007/BF01645779
+- von Luxburg, U. (2007). A tutorial on spectral clustering. Statistics and Computing, 17(4), 395–416. https://arxiv.org/abs/0711.0189
+- Martens, J. (2020). New insights and perspectives on the natural gradient method. Journal of Machine Learning Research. https://arxiv.org/abs/1412.1193
+- Minsky, M. (1965). Matter, mind and models. Proceedings of the IFIP Congress 1965, 1, 45–49. Semantic Information Processing（MIT Press, 1968）に再録. https://web.mit.edu/dxh/www/marvin/web.media.mit.edu/~minsky/papers/MatterMindModels.html
 - Motter, A. E. (2003). Relativistic chaos is coordinate invariant. Physical Review Letters, 91, 231101. https://arxiv.org/abs/gr-qc/0305020
 - Nerode, A. (1958). Linear automaton transformations. Proceedings of the American Mathematical Society, 9, 541–544. https://doi.org/10.1090/S0002-9939-1958-0135681-9
-- Kalman, R. E. (1963). Mathematical description of linear dynamical systems. Journal of the SIAM, Series A: Control, 1(2), 152–192. https://doi.org/10.1137/0301010
+- Ornstein, D. (1970). Bernoulli shifts with the same entropy are isomorphic. Advances in Mathematics, 4(3), 337–352. https://doi.org/10.1016/0001-8708(70)90029-0
+- Pecora, L. M., & Carroll, T. L. (1990). Synchronization in chaotic systems. Physical Review Letters, 64(8), 821–824. https://doi.org/10.1103/PhysRevLett.64.821
+- Reeb, D., & Wolf, M. M. (2014). An improved Landauer principle with finite-size corrections. New Journal of Physics, 16, 103011. https://doi.org/10.1088/1367-2630/16/10/103011
+- Sekino, Y., & Susskind, L. (2008). Fast scramblers. Journal of High Energy Physics, 2008(10), 065. https://arxiv.org/abs/0808.2096
 - Shalizi, C. R., & Crutchfield, J. P. (2001). Computational mechanics: Pattern and prediction, structure and simplicity. Journal of Statistical Physics, 104, 817–879. https://arxiv.org/abs/cond-mat/9907176
+- Shamir, A. (1979). How to share a secret. Communications of the ACM, 22(11), 612–613. https://doi.org/10.1145/359168.359176
+- Simon, H. A. (1962). The architecture of complexity. Proceedings of the American Philosophical Society, 106(6), 467–482. https://www.jstor.org/stable/985254
+- Simon, H. A., & Ando, A. (1961). Aggregation of variables in dynamic systems. Econometrica, 29(2), 111–138. https://doi.org/10.2307/1909285
 - Slot, C. F., & van Emde Boas, P. (1988). The problem of space invariance for sequential machines. Information and Computation, 77(2), 93–122.
 - van Emde Boas, P. (1990). Machine models and simulations. Handbook of Theoretical Computer Science, Vol. A. 改訂版の報告書: https://eprints.illc.uva.nl/1000/
-- Bernstein, E., & Vazirani, U. (1997). Quantum complexity theory. SIAM Journal on Computing, 26(5), 1411–1473.
-- Li, M., & Vitányi, P. An Introduction to Kolmogorov Complexity and Its Applications. Springer.
-- Landauer, R. (1961). Irreversibility and heat generation in the computing process. IBM Journal of Research and Development, 5(3), 183–191. https://doi.org/10.1147/rd.53.0183
-- Bérut, A., et al. (2012). Experimental verification of Landauer's principle linking information and thermodynamics. Nature, 483, 187–189. https://doi.org/10.1038/nature10872
-- Bennett, C. H. (1973). Logical reversibility of computation. IBM Journal of Research and Development, 17(6), 525–532. https://doi.org/10.1147/rd.176.0525
 - Wilson, K. G. (1983). The renormalization group and critical phenomena. Reviews of Modern Physics, 55, 583–600. https://doi.org/10.1103/RevModPhys.55.583
-- Ornstein, D. (1970). Bernoulli shifts with the same entropy are isomorphic. Advances in Mathematics, 4(3), 337–352. https://doi.org/10.1016/0001-8708(70)90029-0
-- Arnold, L. (1998). Random Dynamical Systems. Springer.
-- Pecora, L. M., & Carroll, T. L. (1990). Synchronization in chaotic systems. Physical Review Letters, 64(8), 821–824. https://doi.org/10.1103/PhysRevLett.64.821
-- Boyd, S., & Chua, L. (1985). Fading memory and the problem of approximating nonlinear operators with Volterra series. IEEE Transactions on Circuits and Systems, 32(11), 1150–1161. https://doi.org/10.1109/TCS.1985.1085649
-- Dinh, L., Pascanu, R., Bengio, S., & Bengio, Y. (2017). Sharp minima can generalize for deep nets. https://arxiv.org/abs/1703.04933
-- Amari, S. (1998). Natural gradient works efficiently in learning. Neural Computation, 10(2), 251–276. https://doi.org/10.1162/089976698300017746
-- Martens, J. (2020). New insights and perspectives on the natural gradient method. Journal of Machine Learning Research. https://arxiv.org/abs/1412.1193
-- Fusi, S., Drew, P. J., & Abbott, L. F. (2005). Cascade models of synaptically stored memories. Neuron, 45(4), 599–611. https://doi.org/10.1016/j.neuron.2005.02.001
-- Benna, M. K., & Fusi, S. (2016). Computational principles of synaptic memory consolidation. Nature Neuroscience, 19(12), 1697–1706. https://doi.org/10.1038/nn.4401
-- Behrouz, A., Razaviyayn, M., Zhong, P., & Mirrokni, V. (2025). Nested learning: The illusion of deep learning architectures. https://arxiv.org/abs/2512.24695
 - Wixted, J. T., & Ebbesen, E. B. (1991). On the form of forgetting. Psychological Science, 2(6), 409–415. https://doi.org/10.1111/j.1467-9280.1991.tb00175.x
-- Anderson, R. B., & Tweney, R. D. (1997). Artifactual power curves in forgetting. Memory & Cognition, 25(5), 724–730. https://doi.org/10.3758/BF03211315
-- Esposito, M., Lindenberg, K., & Van den Broeck, C. (2010). Entropy production as correlation between system and reservoir. New Journal of Physics, 12, 013013. https://doi.org/10.1088/1367-2630/12/1/013013
-- Reeb, D., & Wolf, M. M. (2014). An improved Landauer principle with finite-size corrections. New Journal of Physics, 16, 103011. https://doi.org/10.1088/1367-2630/16/10/103011
-- Bennett, C. H. (2003). Notes on Landauer's principle, reversible computation, and Maxwell's Demon. Studies in History and Philosophy of Modern Physics, 34, 501–510. https://arxiv.org/abs/physics/0210005
-- Horowitz, J. M., & Esposito, M. (2014). Thermodynamics with continuous information flow. Physical Review X, 4, 031015. https://doi.org/10.1103/PhysRevX.4.031015
-- Zurek, W. H. (2009). Quantum Darwinism. Nature Physics, 5(3), 181–188. https://doi.org/10.1038/nphys1202
-- Hayden, P., & Preskill, J. (2007). Black holes as mirrors: quantum information in random subsystems. Journal of High Energy Physics, 2007(09), 120. https://arxiv.org/abs/0708.4025
-- Shamir, A. (1979). How to share a secret. Communications of the ACM, 22(11), 612–613. https://doi.org/10.1145/359168.359176
-- Carroll, S. M., & Singh, A. (2021). Quantum mereology: Factorizing Hilbert space into subsystems with quasi-classical dynamics. Physical Review A, 103, 022213. https://arxiv.org/abs/2005.12938
-- Harlow, D., & Hayden, P. (2013). Quantum computation vs. firewalls. Journal of High Energy Physics, 2013(06), 085. https://arxiv.org/abs/1301.4504
 - Yao, A. C.-C. (1979). Some complexity questions related to distributive computing. Proceedings of the 11th Annual ACM Symposium on Theory of Computing, 209–213. https://doi.org/10.1145/800135.804414
-- Lieb, E. H., & Robinson, D. W. (1972). The finite group velocity of quantum spin systems. Communications in Mathematical Physics, 28(3), 251–257. https://doi.org/10.1007/BF01645779
-- Sekino, Y., & Susskind, L. (2008). Fast scramblers. Journal of High Energy Physics, 2008(10), 065. https://arxiv.org/abs/0808.2096
-- Simon, H. A., & Ando, A. (1961). Aggregation of variables in dynamic systems. Econometrica, 29(2), 111–138. https://doi.org/10.2307/1909285
-- Simon, H. A. (1962). The architecture of complexity. Proceedings of the American Philosophical Society, 106(6), 467–482. https://www.jstor.org/stable/985254
-- Kirchhoff, M., Parr, T., Palacios, E., Friston, K., & Kiverstein, J. (2018). The Markov blankets of life: autonomy, active inference and the free energy principle. Journal of the Royal Society Interface, 15(138), 20170792. https://doi.org/10.1098/rsif.2017.0792
-- Krakauer, D., Bertschinger, N., Olbrich, E., Flack, J. C., & Ay, N. (2020). The information theory of individuality. Theory in Biosciences, 139(2), 209–223. https://doi.org/10.1007/s12064-020-00313-7
-- von Luxburg, U. (2007). A tutorial on spectral clustering. Statistics and Computing, 17(4), 395–416. https://arxiv.org/abs/0711.0189
+- Yao, A. C.-C. (1981). Should tables be sorted? Journal of the ACM, 28(3), 615–628. https://doi.org/10.1145/322261.322274
 - Zurek, W. H. (1981). Pointer basis of quantum apparatus: Into what mixture does the wave packet collapse? Physical Review D, 24(6), 1516–1525. https://doi.org/10.1103/PhysRevD.24.1516
 - Zurek, W. H. (2003). Decoherence, einselection, and the quantum origins of the classical. Reviews of Modern Physics, 75(3), 715–775. https://doi.org/10.1103/RevModPhys.75.715
-- Yao, A. C.-C. (1981). Should tables be sorted? Journal of the ACM, 28(3), 615–628. https://doi.org/10.1145/322261.322274
-- Barlow, H. B. (1961). Possible principles underlying the transformations of sensory messages. In W. A. Rosenblith (Ed.), Sensory Communication (pp. 217–234). MIT Press. https://doi.org/10.7551/mitpress/9780262518420.003.0013
-- Laughlin, S. (1981). A simple coding procedure enhances a neuron's information capacity. Zeitschrift für Naturforschung C, 36(9–10), 910–912. https://doi.org/10.1515/znc-1981-9-1040
-- Blum, A., Furst, M., Jackson, J., Kearns, M., Mansour, Y., & Rudich, S. (1994). Weakly learning DNF and characterizing statistical query learning using Fourier analysis. Proceedings of the 26th Annual ACM Symposium on Theory of Computing, 253–262. https://doi.org/10.1145/195058.195147
-- Kearns, M. (1998). Efficient noise-tolerant learning from statistical queries. Journal of the ACM, 45(6), 983–1006. https://doi.org/10.1145/293347.293351
-- Barak, B., Edelman, B. L., Goel, S., Kakade, S., Malach, E., & Zhang, C. (2022). Hidden progress in deep learning: SGD learns parities near the computational limit. Advances in Neural Information Processing Systems. https://arxiv.org/abs/2207.08799
-- Minsky, M. (1965). Matter, mind and models. Proceedings of the IFIP Congress 1965, 1, 45–49. Semantic Information Processing（MIT Press, 1968）に再録. https://web.mit.edu/dxh/www/marvin/web.media.mit.edu/~minsky/papers/MatterMindModels.html
+- Zurek, W. H. (2009). Quantum Darwinism. Nature Physics, 5(3), 181–188. https://doi.org/10.1038/nphys1202
