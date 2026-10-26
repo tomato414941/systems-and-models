@@ -39,10 +39,10 @@ def unit_columns(w):
 
 
 def initial_memory(kind, d, n, rng):
-    """d x n matrix whose unit columns are the directions the n bits are written in."""
+    """d x n matrix of input weights, one unit column per bit."""
     if kind != "oracle":
         return unit_columns(rng.standard_normal((d, n)))
-    # the 3 bits of the target in their own directions, the rest in the others
+    # the 3 bits of the target in their own components, the rest in the others
     w = np.zeros((d, n))
     w[range(3), POSITIONS] = 1.0
     rest = [i for i in range(n) if i not in POSITIONS]
@@ -79,7 +79,7 @@ def run(kind, name, d, n, seed):
         w1 -= RATE * h.T @ grad_hidden
         b1 -= RATE * grad_hidden.sum(axis=0)
         if kind == "learned":
-        # every bit stays written at the same strength; only how it is spread is learned
+        # every input weight keeps norm 1; only its direction is learned
             w = unit_columns(w - RATE * grad_h.T @ bits)
         if step == next_check:
             # check about every 2% of the steps so far
