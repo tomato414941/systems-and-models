@@ -3,7 +3,7 @@
 A head H memorizes one fair bit X. At each step the surroundings flip H with
 probability p: H <- H xor B_i, where B_i is a fresh surroundings bit that is 1
 with probability p. This update is reversible, so the whole state
-(H, N, B_1, ..., B_n) always determines X. In the second case, a notebook N
+(H, M, B_1, ..., B_n) always determines X. In the second case, a notebook M
 receives a copy of X at the start and does not change afterwards.
 
 All quantities are computed exactly by enumerating the states (X, B_1..B_n).

@@ -3,7 +3,7 @@
 The reader is the network of learning_to_read.py: a two-layer ReLU network
 with random hidden biases, trained by stochastic gradient descent on fresh
 samples with the logistic loss. It sees N bits in {-1, +1} and must output
-Y = f(bits), where f uses at most bits 0 to 4:
+X = f(bits), where f uses at most bits 0 to 4:
 
 - majority: the majority of bits 0, 1, 2
 - parity:   the product of bits 0, 1, 2
@@ -11,9 +11,9 @@ Y = f(bits), where f uses at most bits 0 to 4:
 
 For each target the script first computes exactly
 
-- the fragment curve: the most information about Y held by any k of the bits
+- the fragment curve: the most information about X held by any k of the bits
 - the leaps: starting from no bits, the fewest further bits that together add
-  information about Y, taken group by group until Y is determined
+  information about X, taken group by group until X is determined
 
 It then reports the training steps until the test accuracy first reaches each
 level in LEVELS, for each N in SIZES, and the exponent a of a least-squares fit
@@ -66,17 +66,17 @@ def binary_entropy(p):
     return -(p * np.log2(p) + q * np.log2(q))
 
 
-def information(states, y, subset):
-    """I(Y; the bits in subset) in bits, with all states equally likely."""
+def information(states, x, subset):
+    """I(X; the bits in subset) in bits, with all states equally likely."""
     if not subset:
         return 0.0
     key = (states[:, list(subset)] > 0) @ (1 << np.arange(len(subset)))
     groups = 1 << len(subset)
     total = np.bincount(key, minlength=groups)
-    ones = np.bincount(key, weights=y > 0, minlength=groups)
+    ones = np.bincount(key, weights=x > 0, minlength=groups)
     seen = total > 0
-    conditional = np.sum(total[seen] / len(y) * binary_entropy(ones[seen] / total[seen]))
-    return float(binary_entropy(np.mean(y > 0)) - conditional)
+    conditional = np.sum(total[seen] / len(x) * binary_entropy(ones[seen] / total[seen]))
+    return float(binary_entropy(np.mean(x > 0)) - conditional)
 
 
 def exact_states(f, used):
@@ -84,23 +84,23 @@ def exact_states(f, used):
     return states, f(states)
 
 
-def fragment_curve(states, y):
+def fragment_curve(states, x):
     used = states.shape[1]
     return [
-        max(information(states, y, s) for s in itertools.combinations(range(used), k))
+        max(information(states, x, s) for s in itertools.combinations(range(used), k))
         for k in range(used + 1)
     ]
 
 
-def leaps(states, y):
+def leaps(states, x):
     """Sizes of the groups of bits that must be found together to learn more."""
     used = states.shape[1]
-    full = information(states, y, tuple(range(used)))
+    full = information(states, x, tuple(range(used)))
     found, known, sizes = (), 0.0, []
     while known < full - 1e-9:
         rest = [i for i in range(used) if i not in found]
         for size in range(1, len(rest) + 1):
-            gains = {g: information(states, y, found + g) for g in itertools.combinations(rest, size)}
+            gains = {g: information(states, x, found + g) for g in itertools.combinations(rest, size)}
             group = max(gains, key=gains.get)
             if gains[group] > known + 1e-9:
                 found, known = found + group, gains[group]
@@ -208,11 +208,11 @@ def equations_reader(n, rng):
 
 
 def main():
-    print("Information about Y in bits, from the best k bits, and the leaps")
+    print("Information about X in bits, from the best k bits, and the leaps")
     for name, (f, used) in TARGETS.items():
-        states, y = exact_states(f, used)
-        curve = " ".join(f"{v:.3f}" for v in fragment_curve(states, y))
-        print(f"{name:>9}: k = 0..{used}: {curve}   leaps {leaps(states, y)}")
+        states, x = exact_states(f, used)
+        curve = " ".join(f"{v:.3f}" for v in fragment_curve(states, x))
+        print(f"{name:>9}: k = 0..{used}: {curve}   leaps {leaps(states, x)}")
 
     print(f"\nTraining steps until test accuracy reaches each level ({SEEDS} seeds)")
     medians = measure(TARGETS, scaled=True)
