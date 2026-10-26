@@ -137,6 +137,28 @@ domega/dt = -(g / L) * sin(theta)
 
 モデルを作る際には、表す項目と、それらの間に置く関係や変化の規則を決める。A は現在の角度に対応する位置を求める用途に使え、B は運動の予測を調べる用途に使える。B の予測を実物に適用する場合は、初期状態や長さなどの値に加え、摩擦を無視する仮定が、調べる時間や必要な精度に対してどこまで使えるかを確かめる。
 
+### モデルの予測を対象の観測と照合する
+
+外から力を加え続けずに、自由に揺らした振り子を調べる場合を考える。モデル B の仮定では、振幅を保ったまま揺れが続く。一方、摩擦や抵抗によって運動のエネルギーが失われると、揺れは小さくなる。[OpenStax の減衰振動の説明](https://openstax.org/books/university-physics-volume-1/pages/15-5-damped-oscillations)は、この効果と、速度に比例する抵抗を仮定したモデルを扱っている。
+
+| 調べたいこと | モデル B が予測するもの | 対象で測って比べるもの |
+| --- | --- | --- |
+| 一往復に何秒かかるか。 | 長さ、重力加速度、初期状態から得る往復時間。 | 測定した往復時間と、予測との差。 |
+| 揺れが時間とともにどう小さくなるか。 | 振幅を保つ運動。 | 時間ごとの振幅と、予測との差。 |
+
+例えば、揺れの減少を表す候補として、角速度に比例し、その向きに逆らう抵抗を仮定する。係数を c > 0 として、モデル B の変化の規則を次のモデル C に変える。
+
+```text
+dtheta/dt = omega
+domega/dt = -(g / L) * sin(theta) - c * omega
+```
+
+c の単位は時間の逆数である。状態は角度と角速度のままで、変えたのは変化の規則と、その係数である。C では運動のエネルギーが失われ、小さな減衰で振動が続く範囲では、振幅が小さくなる運動を表せる。この抵抗の形と係数が対象に使えるかも、観測と照合する。
+
+照合するときは、何を、どの時間範囲で、どの精度で表したいかを決める。そのうえで、長さや初期状態などを測り、予測した角度の変化や往復時間を観測と比べる。ずれがあれば、測定や初期値の誤差と、モデルで省いた効果の両方を検討する。係数 c をある測定記録に合わせて定めた場合は、別の記録でも予測のずれを調べる。
+
+初めの数往復の周期を必要な精度で表せることと、長時間の振幅の減少を表せることは、別の確認になる。対象について述べるときは、どの問いと条件で、どの予測を観測と照合したかを記録する。ここで整理したのは、観測を行う際の比較方法とモデル候補である。
+
 ## 3. システムの性質をどう記述するか
 
 性質を述べるときは、次の点を揃える。
@@ -801,6 +823,7 @@ Li et al. の図 1(b) の反例は、最初の状態から二つの経路を選�
 
 - [SEBoK: What is a Model?](https://sebokwiki.org/wiki/What_is_a_Model%3F) — モデルを対象の選択的な表現とする説明。物理的なモデルも扱う。
 - [OpenStax, University Physics Volume 1, 15.4 Pendulums](https://openstax.org/books/university-physics-volume-1/pages/15-4-pendulums) — 単振り子の仮定と運動方程式。2 節で使う。
+- [OpenStax, University Physics Volume 1, 15.5 Damped Oscillations](https://openstax.org/books/university-physics-volume-1/pages/15-5-damped-oscillations) — 抵抗によるエネルギーの損失と、速度に比例する抵抗を仮定した減衰振動。2 節で振り子のモデルを観測と照合する例に用いる。
 - [Åström & Murray, Feedback Systems, Chapter 1: Introduction](https://www.cds.caltech.edu/~murray/books/AM08/pdf/am08-intro_09Aug12.pdf) — サーモスタットによる暖房の調節。2 節の冷房の例のもと。
 - [Clark & Brennan, Grounding in Communication（1991）](https://web.stanford.edu/~clark/1990s/Clark%2C%20H.H.%20_%20Brennan%2C%20S.E.%20_Grounding%20in%20communication_%201991.pdf) — 会話で互いの理解を確かめる過程（grounding）。2 節で使う。
 - [Sun et al., Learning to (Learn at Test Time): RNNs with Expressive Hidden States（2025）](https://proceedings.mlr.press/v267/sun25h.html) — 学習モデルの重みを隠れ状態として、系列の処理中に更新する。
