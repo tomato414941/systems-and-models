@@ -1,18 +1,5 @@
-"""Partial information plots of one bit encoded in many bits.
-
-One fair bit X is encoded in N bits in three ways:
-
-- secret sharing: N - 1 independent fair bits and their parity with X
-- memory bit:     the memory bit H of boundary_information.py after N flips;
-                  a fragment is H together with k of the surroundings bits
-- repetition:     N copies of X, each flipped independently with probability
-                  0.1
-
-For each, the script computes exactly how much a fragment of k bits tells
-about X. By symmetry every fragment of the same size gives the same value, so
-the first k bits are used. It then rewrites the secret-sharing bits as running
-parities, a reversible change of variables that mixes the bits, and shows that
-one of the new variables alone determines X.
+"""Partial information plots of one bit encoded in many bits (section 6.1 of
+invariants.md). Computed exactly.
 """
 
 import numpy as np

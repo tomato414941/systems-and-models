@@ -1,12 +1,5 @@
-"""Whether the subsystems of a system can be found from how its variables are coupled.
-
-Twelve variables form three groups of four. Every pair within a group is
-coupled with strength 1 and every pair from different groups with strength
-EPS. The state relaxes by x_next = P x with P = I - H * L, where L is the graph
-Laplacian of these couplings.
-
-The script compares the original variables with variables mixed by a random
-rotation Q (x' = Q x, so P' = Q P Q^T), a reversible change of description.
+"""Whether the subsystems of a system can be found from how its variables are
+coupled (section 7.2 of invariants.md).
 """
 
 import itertools

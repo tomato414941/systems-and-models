@@ -1,42 +1,9 @@
-"""SGD steps for a network that reads out a memory of a bit sequence, against the leap.
+"""SGD steps to learn functions of bits seen one per time step, through a fading
+memory or an RNN (section 11.3 of invariants.md). Takes about 70 minutes on 8
+cores.
 
-The model receives one bit in {-1, +1} per time step, b_1, ..., b_N, and after the
-last one must output X = f(the bits at some time points). The targets are
-those of learning_leaps.py:
-
-- majority: the majority of 3 time points
-- parity:   the product of 3 time points
-- mixed:    the majority of the first of 5 time points, the second, and the
-            product of the other three
-
-In every case the network of learning_leaps.py (a two-layer ReLU network
-trained by stochastic gradient descent on fresh samples with the logistic loss,
-its first layer at the rate RATE * N_REF / N) reads out a memory of the
-sequence. Two kinds of memory are compared.
-
-A fading memory keeps the bit seen k steps before the end at strength RHO**k,
-each in its own direction, orthogonal to the others. The first layer of the
-network starts from independent Gaussian weights, so its training is the same
-in distribution after any rotation of its input. This model therefore learns
-as the network would on the bits multiplied by RHO**k, and the script computes
-it that way. With RHO = 1 the memory is a delay line, and reading in time is
-reading in space. The first table puts the three time points of majority and
-parity k, k + 1 and k + 2 steps before the end of N = 20 steps.
-
-The other memory is an RNN h_t = tanh(h_{t-1} A + b_t u + c) of
-HIDDEN units, started from h_0 = 0, an orthogonal A, a unit vector u and c = 0,
-and trained together with the reading network by backpropagation through time
-at the rate MEMORY_RATE * N_REF / N. The second table compares it with the
-network that sees all N bits at once (full input), for each N in SIZES. The time
-points are spread evenly from the first step to the last; "recent" is the
-parity of the last three time points of mixed, which lie in the later half of
-the steps. The table reports the training steps until the test accuracy first
-reaches each level in LEVELS and the exponent a of a least-squares fit
-steps ~ N^a.
-
-Last, it reports how well the RNN keeps each past bit before any
-training: the R^2 of the best linear readout of the bit seen k steps before the
-end from the last state, averaged over the initial memories of the seeds.
+The fading memory is computed as a network that sees all bits at once, each
+scaled by RHO**k (section 11.2).
 """
 
 import math

@@ -1,15 +1,5 @@
-"""Memory decay of many state variables whose timescales double level by level.
-
-Level k (k = 0..m-1) forgets with timescale tau_k = 2**k, and its contribution
-to the output is weighted by tau_k**-0.5. One input at time 0 then leaves the
-influence
-
-    r(t) = sum_k tau_k**-0.5 * exp(-t / tau_k)
-
-which approaches the power law t**-0.5 between the fastest and the slowest
-timescale. For each number of levels m, the script finds the longest range of
-t over which the local decay exponent d log r / d log t stays within 0.1 of
--0.5, and reports how many decades it spans.
+"""Memory decay of state variables whose timescales double level by level (section
+4.4 of invariants.md).
 """
 
 import numpy as np

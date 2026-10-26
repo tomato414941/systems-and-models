@@ -1,32 +1,5 @@
-"""SGD steps to learn sparse functions of bits, and the leap of each function.
-
-The learner is the network of learning_to_read.py: a two-layer ReLU network
-with random hidden biases, trained by stochastic gradient descent on fresh
-samples with the logistic loss. It sees N bits in {-1, +1} and must output
-X = f(bits), where f uses at most bits 0 to 4:
-
-- majority: the majority of bits 0, 1, 2
-- parity:   the product of bits 0, 1, 2
-- mixed:    the majority of bit 0, bit 1 and the product of bits 2, 3, 4
-
-For each target the script first computes exactly
-
-- the partial information plot: the most information about X held by any k
-  of the bits
-- the leaps: starting from no bits, the fewest further bits that together add
-  information about X, taken group by group until X is determined
-
-It then reports the training steps until the test accuracy first reaches each
-level in LEVELS, for each N in SIZES, and the exponent a of a least-squares fit
-steps ~ N^a. The first layer learns at the rate RATE * N_REF / N, so that one
-step moves the input of a hidden unit by about the same amount for every N;
-at N = N_REF this is the training of learning_to_read.py. A second table keeps
-the first-layer rate at RATE for every N.
-
-Last, for the parity, it compares the samples the network uses with those
-used by two methods that store every sample: hypothesis elimination, which
-keeps the sets of 3 bits consistent with all samples so far, and Gaussian
-elimination over GF(2), which finds the product of any set of bits.
+"""SGD steps to learn sparse functions of bits, and the leap of each function
+(section 10.3 of invariants.md). Takes about 5 minutes.
 """
 
 import itertools

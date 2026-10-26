@@ -1,19 +1,5 @@
-"""How the coupling between bits sets how fast one bit is scrambled.
-
-N bits start as independent fair bits, and X is bit 0. At each step, pairs of
-bits interact through the reversible gate (a, b) -> (a xor b, a). Two ways of
-choosing the pairs are compared:
-
-- neighbors: bits on a ring; the pairs (0,1), (2,3), ... and (1,2), (3,4), ...
-             alternate from step to step
-- random:    a new random pairing of all bits at every step
-
-In both cases, which bit of a pair plays the role of a is chosen at random at
-every step. With a fixed orientation on the ring, X only moves along the ring.
-
-The gates are linear over GF(2), so X is always the parity of some set of the
-current bits. Any proper subset of that set tells nothing about X, so its size
-is the number of bits that must be gathered to recover X.
+"""How the coupling between bits sets how fast one bit is scrambled (section 6.4 of
+invariants.md). Takes about 20 seconds.
 """
 
 import numpy as np

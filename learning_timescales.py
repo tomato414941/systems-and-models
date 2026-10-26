@@ -1,19 +1,5 @@
-"""Timescales of a small system that learns while it is driven by input.
-
-The system keeps a fast internal state h and a learned weight w = c * v:
-
-    h_t     = A * h_{t-1} + x_t
-    o_t     = c * v_t * h_t
-    v_{t+1} = v_t + step * (y_t - o_t) * c * h_t
-
-The inputs x_t are independent standard normal values and the target is
-y_t = x_t. With gradient descent, step = eta. With natural gradient, step is
-divided by the Fisher information c**2 * E[h**2], so the update of w does not
-depend on c.
-
-Two kinds of timescale are compared:
-- internal: Lyapunov exponents of the driven state, from products of Jacobians
-- external: how fast the output change caused by one changed input dies out
+"""Timescales of a small system that learns while it is driven by input (section
+4.2 of invariants.md). Takes about 80 seconds.
 """
 
 import numpy as np

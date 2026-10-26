@@ -1,20 +1,5 @@
-"""SGD steps a two-layer network needs to decode one bit, by how the bit is encoded.
-
-The network sees N bits in {-1, +1} and must output X in {-1, +1}. It is a
-two-layer ReLU network trained by stochastic gradient descent on fresh samples
-with the logistic loss. Two encodings of X are compared:
-
-- repetition: every input bit is X, flipped with probability COPY_NOISE
-- parity:     the input bits are independent and fair, and X is the product
-              of a hidden set of K of them; any K - 1 of those bits tell
-              nothing about X
-
-For each case the script reports the number of training steps until the test
-accuracy first reaches TARGET. The hidden biases start random; the last table
-repeats two parity cases with hidden biases that start at zero. Without a
-bias, a ReLU unit max(w.x, 0) = (w.x + |w.x|) / 2 is a linear part plus an
-even function of x, so at the start it has no correlation with a parity of an
-odd number (3 or more) of the bits.
+"""SGD steps a two-layer network needs to decode one bit, by how the bit is encoded
+(section 9.2 of invariants.md). Takes about 30 seconds.
 """
 
 import math
