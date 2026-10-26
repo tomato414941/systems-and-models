@@ -1,12 +1,13 @@
-"""How fast a learning reader comes to read one bit, by how the bit is spread.
+"""SGD steps a two-layer network needs to decode one bit, by how the bit is encoded.
 
-The reader sees N bits in {-1, +1} and must output X in {-1, +1}. It is a
+The network sees N bits in {-1, +1} and must output X in {-1, +1}. It is a
 two-layer ReLU network trained by stochastic gradient descent on fresh samples
-with the logistic loss. Two ways of spreading X are compared:
+with the logistic loss. Two encodings of X are compared:
 
-- copies: every input bit is X, flipped with probability COPY_NOISE
-- parity: the input bits are independent and fair, and X is the product of a
-          hidden set of K of them; any K - 1 of those bits tell nothing about X
+- repetition: every input bit is X, flipped with probability COPY_NOISE
+- parity:     the input bits are independent and fair, and X is the product
+              of a hidden set of K of them; any K - 1 of those bits tell
+              nothing about X
 
 For each case the script reports the number of training steps until the test
 accuracy first reaches TARGET. The hidden biases start random; the last table
@@ -32,7 +33,7 @@ MAX_STEPS = 200_000
 SEEDS = 5
 
 
-def copies_task(rng, size):
+def repetition_task(rng, size):
     x = rng.choice((-1.0, 1.0), size)
     flips = np.where(rng.random((size, N)) < COPY_NOISE, -1.0, 1.0)
     return x[:, None] * flips, x
@@ -82,7 +83,7 @@ def report(name, task, random_bias=True, choice_bits=None):
 
 
 def main():
-    cases = [("copies", copies_task, None)]
+    cases = [("repetition", repetition_task, None)]
     cases += [
         (f"parity of {k}", parity_task(np.arange(k)), np.log2(math.comb(N, k)))
         for k in (1, 2, 3, 4, 5)

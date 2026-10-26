@@ -1,4 +1,4 @@
-"""Whether the parts of a system can be read off from how its variables interact.
+"""Whether the subsystems of a system can be found from how its variables are coupled.
 
 Twelve variables form three groups of four. Every pair within a group is
 coupled with strength 1 and every pair from different groups with strength

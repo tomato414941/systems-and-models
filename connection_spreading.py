@@ -1,4 +1,4 @@
-"""How the way bits are connected sets how fast one bit gets scattered.
+"""How the coupling between bits sets how fast one bit is scrambled.
 
 N bits start as independent fair bits, and X is bit 0. At each step, pairs of
 bits interact through the reversible gate (a, b) -> (a xor b, a). Two ways of
@@ -6,14 +6,14 @@ choosing the pairs are compared:
 
 - neighbors: bits on a ring; the pairs (0,1), (2,3), ... and (1,2), (3,4), ...
              alternate from step to step
-- anyone:    a new random pairing of all bits at every step
+- random:    a new random pairing of all bits at every step
 
 In both cases, which bit of a pair plays the role of a is chosen at random at
 every step. With a fixed orientation on the ring, X only moves along the ring.
 
 The gates are linear over GF(2), so X is always the parity of some set of the
 current bits. Any proper subset of that set tells nothing about X, so its size
-is the number of bits that must be gathered to read X back.
+is the number of bits that must be gathered to recover X.
 """
 
 import numpy as np
@@ -75,18 +75,18 @@ def median_first_step(rows, target):
 def main():
     n, steps = 128, 256
     shown = (1, 2, 4, 8, 16, 32, 64, 128, 256)
-    print(f"Bits to gather to read X back, N = {n}, mean of {SEEDS} runs")
+    print(f"Bits to gather to recover X, N = {n}, mean of {SEEDS} runs")
     print("step       " + "".join(f"{s:>7}" for s in shown))
-    for connection in ("neighbors", "anyone"):
+    for connection in ("neighbors", "random"):
         mean = runs(n, steps, connection).mean(axis=0)
         print(f"{connection:<11}" + "".join(f"{mean[s - 1]:>7.1f}" for s in shown))
 
     print("\nSteps until a quarter of all bits must be gathered (median)")
-    print("     N  neighbors  anyone")
+    print("     N  neighbors  random")
     for n in (32, 128, 512, 2048):
         near = median_first_step(runs(n, 4 * n, "neighbors"), n / 4)
-        anyone = median_first_step(runs(n, 4 * n, "anyone"), n / 4)
-        print(f"{n:>6}  {near:>9.0f}  {anyone:>6.0f}")
+        pairs = median_first_step(runs(n, 4 * n, "random"), n / 4)
+        print(f"{n:>6}  {near:>9.0f}  {pairs:>6.0f}")
 
 
 if __name__ == "__main__":

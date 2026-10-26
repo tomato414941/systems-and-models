@@ -1,6 +1,6 @@
 """Where the information about one event goes when a boundary moves.
 
-A head H memorizes one fair bit X. At each step the surroundings flip H with
+A memory bit H stores one fair bit X. At each step the surroundings flip H with
 probability p: H <- H xor B_i, where B_i is a fresh surroundings bit that is 1
 with probability p. This update is reversible, so the whole state
 (H, M, B_1, ..., B_n) always determines X. In the second case, a notebook M
@@ -44,33 +44,33 @@ def states(n):
     surroundings = index >> 1
     ones = np.array([bin(b).count("1") for b in range(2**n)])[surroundings]
     prob = 0.5 * P**ones * (1 - P) ** (n - ones)
-    head = (x + ones) % 2
-    return prob, x, surroundings, head
+    h = (x + ones) % 2
+    return prob, x, surroundings, h
 
 
 def main():
-    print(f"Surroundings flip the head with probability {P} per step")
+    print(f"Surroundings flip H with probability {P} per step")
     print(
-        "\nsteps  head: inside  outside  closed form"
-        "   head+notebook: inside  outside   one surroundings bit"
+        "\nsteps     H: inside  outside  closed form"
+        "             H+M: inside  outside   one surroundings bit"
     )
     for n in STEPS:
-        prob, x, surroundings, head = states(n)
+        prob, x, surroundings, h = states(n)
         notebook = x
-        everything = head + 2 * notebook + 4 * surroundings
+        everything = h + 2 * notebook + 4 * surroundings
         total = mutual_information(prob, x, everything)
-        head_only = mutual_information(prob, x, head)
-        with_notebook = mutual_information(prob, x, head + 2 * notebook)
+        h_only = mutual_information(prob, x, h)
+        with_notebook = mutual_information(prob, x, h + 2 * notebook)
         q = (1 - (1 - 2 * P) ** n) / 2
         closed = 1 - binary_entropy(q)
         if n > 0:
             first_bit = surroundings & 1
-            one_bit = mutual_information(prob, x, head + 2 * first_bit) - head_only
+            one_bit = mutual_information(prob, x, h + 2 * first_bit) - h_only
             one_bit_text = f"{one_bit:.3f}"
         else:
             one_bit_text = "-"
         print(
-            f"{n:>5}  {head_only:>12.3f}  {bits(total - head_only):>7.3f}"
+            f"{n:>5}  {h_only:>12.3f}  {bits(total - h_only):>7.3f}"
             f"  {closed:>11.3f}   {with_notebook:>21.3f}"
             f"  {bits(total - with_notebook):>7.3f}   {one_bit_text:>20}"
         )

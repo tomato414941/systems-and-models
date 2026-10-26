@@ -1,6 +1,6 @@
-"""How much experience a reader with memory needs, when the clues are spread over time.
+"""SGD steps for a network that reads out a memory of a bit sequence, against the leap.
 
-The reader sees one bit in {-1, +1} per time step, b_1, ..., b_N, and after the
+The model receives one bit in {-1, +1} per time step, b_1, ..., b_N, and after the
 last one must output X = f(the bits at some time points). The targets are
 those of learning_leaps.py:
 
@@ -9,32 +9,32 @@ those of learning_leaps.py:
 - mixed:    the majority of the first of 5 time points, the second, and the
             product of the other three
 
-In every case the reader is the network of learning_leaps.py (a two-layer ReLU
-network trained by stochastic gradient descent on fresh samples with the
-logistic loss, its first layer at the rate RATE * N_REF / N), reading a memory
-of the sequence. Two kinds of memory are compared.
+In every case the network of learning_leaps.py (a two-layer ReLU network
+trained by stochastic gradient descent on fresh samples with the logistic loss,
+its first layer at the rate RATE * N_REF / N) reads out a memory of the
+sequence. Two kinds of memory are compared.
 
 A fading memory keeps the bit seen k steps before the end at strength RHO**k,
 each in its own direction, orthogonal to the others. The first layer of the
 network starts from independent Gaussian weights, so its training is the same
-in distribution after any rotation of its input. This reader therefore learns
+in distribution after any rotation of its input. This model therefore learns
 as the network would on the bits multiplied by RHO**k, and the script computes
 it that way. With RHO = 1 the memory is a delay line, and reading in time is
 reading in space. The first table puts the three time points of majority and
 parity k, k + 1 and k + 2 steps before the end of N = 20 steps.
 
-A learned memory is a recurrent network h_t = tanh(h_{t-1} A + b_t u + c) of
+The other memory is an RNN h_t = tanh(h_{t-1} A + b_t u + c) of
 HIDDEN units, started from h_0 = 0, an orthogonal A, a unit vector u and c = 0,
 and trained together with the reading network by backpropagation through time
 at the rate MEMORY_RATE * N_REF / N. The second table compares it with the
-network that sees all N bits at once (a window), for each N in SIZES. The time
+network that sees all N bits at once (full input), for each N in SIZES. The time
 points are spread evenly from the first step to the last; "recent" is the
 parity of the last three time points of mixed, which lie in the later half of
 the steps. The table reports the training steps until the test accuracy first
 reaches each level in LEVELS and the exponent a of a least-squares fit
 steps ~ N^a.
 
-Last, it reports how well the learned memory keeps each past bit before any
+Last, it reports how well the RNN keeps each past bit before any
 training: the R^2 of the best linear readout of the bit seen k steps before the
 end from the last state, averaged over the initial memories of the seeds.
 """
@@ -89,12 +89,12 @@ def spread_positions(name, n):
     return [int(p) for p in np.linspace(0, n - 1, count).round()]
 
 
-def initial_parameters(rng, size, learned):
-    """Weights of the reading network, then those of the memory if it is learned."""
+def initial_parameters(rng, size, recurrent):
+    """Weights of the readout network, then those of the RNN if there is one."""
     w1 = rng.standard_normal((size, WIDTH)) / np.sqrt(size)
     b1 = rng.standard_normal(WIDTH)
     w2 = rng.standard_normal(WIDTH) / np.sqrt(WIDTH)
-    if not learned:
+    if not recurrent:
         return w1, b1, w2, None
     a, _ = np.linalg.qr(rng.standard_normal((HIDDEN, HIDDEN)))
     u = rng.standard_normal(HIDDEN)
@@ -115,15 +115,15 @@ def steps_to_levels(f, n, seed, levels, scale=None):
     """Training steps until test accuracy first reaches each level (None if never).
 
     With scale, the network reads the bits multiplied by scale. Without it, the
-    network reads the last state of a learned recurrent memory.
+    network reads the last state of an RNN trained along with it.
     """
     rng = np.random.default_rng(seed)
-    learned = scale is None
-    w1, b1, w2, memory = initial_parameters(rng, HIDDEN if learned else n, learned)
+    recurrent = scale is None
+    w1, b1, w2, memory = initial_parameters(rng, HIDDEN if recurrent else n, recurrent)
     b2 = 0.0
 
     def read(bits):
-        return memory_states(bits, memory)[-1] if learned else bits * scale
+        return memory_states(bits, memory)[-1] if recurrent else bits * scale
 
     test_bits = rng.choice((-1.0, 1.0), (TEST, n))
     test_out = f(test_bits)
@@ -132,7 +132,7 @@ def steps_to_levels(f, n, seed, levels, scale=None):
     for step in range(1, MAX_STEPS + 1):
         bits = rng.choice((-1.0, 1.0), (BATCH, n))
         targets = f(bits)
-        if learned:
+        if recurrent:
             hs = memory_states(bits, memory)
             final = hs[-1]
         else:
@@ -147,7 +147,7 @@ def steps_to_levels(f, n, seed, levels, scale=None):
         b2 -= RATE * grad_out.sum()
         w1 -= RATE * N_REF / n * final.T @ grad_hidden
         b1 -= RATE * grad_hidden.sum(axis=0)
-        if learned:
+        if recurrent:
             # backpropagation through time
             a, u, c = memory
             grads = []
@@ -182,12 +182,12 @@ def fading_run(name, rho, lag, seed):
 
 
 def spread_run(memory, name, n, seed):
-    scale = np.ones(n) if memory == "window" else None
+    scale = np.ones(n) if memory == "full" else None
     return steps_to_levels(target(name, spread_positions(name, n)), n, seed, LEVELS, scale)
 
 
 def memory_curve(n, seed):
-    """R^2 of the best linear readout of each past bit from the initial learned memory."""
+    """R^2 of the best linear readout of each past bit from the initial RNN."""
     _, _, _, memory = initial_parameters(np.random.default_rng(seed), HIDDEN, True)
     bits = np.random.default_rng(SEEDS + seed).choice((-1.0, 1.0), (2 * CURVE_SAMPLES, n))
     last = memory_states(bits, memory)[-1]
@@ -222,7 +222,7 @@ def main():
         spread_jobs = [
             (memory, name, n, seed)
             for n in reversed(SIZES)
-            for memory in ("learned", "window")
+            for memory in ("rnn", "full")
             for name in SPREAD
             for seed in range(SEEDS)
         ]
@@ -252,7 +252,7 @@ def main():
         print(f"{name:>9}: time points " + "; ".join(
             f"N = {n}: " + ", ".join(str(p) for p in spread_positions(name, n)) for n in SIZES
         ))
-    for memory in ("window", "learned"):
+    for memory in ("full", "rnn"):
         for name in SPREAD:
             for n in SIZES:
                 runs = [spread[memory, name, n, seed] for seed in range(SEEDS)]
@@ -262,7 +262,7 @@ def main():
                 print(f"{memory:>8}  {name:>9}  N = {n:>2}   {text}")
     print("\nMedian steps, and the exponent a of steps ~ N^a")
     print("  memory     target  level" + "".join(f"{f'N = {n}':>9}" for n in SIZES) + "        a")
-    for memory in ("window", "learned"):
+    for memory in ("full", "rnn"):
         for name in SPREAD:
             for i, level in enumerate(LEVELS):
                 row = [median_or_none([spread[memory, name, n, s][i] for s in range(SEEDS)]) for n in SIZES]
@@ -273,7 +273,7 @@ def main():
                 cells = "".join(f"{cell(v):>9}" for v in row)
                 print(f"{memory:>8}  {name:>9}  {level:>5}{cells}{exponent:>9}")
 
-    print("\nInitial learned memory: R^2 of the best linear readout of the bit seen k steps before the end")
+    print("\nInitial RNN: R^2 of the best linear readout of the bit seen k steps before the end")
     for n in SIZES:
         mean = np.mean([curves[n, seed] for seed in range(SEEDS)], axis=0)
         print(f"N = {n:>2}, k = 0..{n - 1}: " + " ".join(f"{v:.2f}" for v in mean))

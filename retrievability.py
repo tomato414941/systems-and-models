@@ -1,15 +1,16 @@
-"""How easily information about one bit can be read back from many bits.
+"""Partial information plots of one bit encoded in many bits.
 
-One fair bit X is spread over N bits in three ways:
+One fair bit X is encoded in N bits in three ways:
 
-- shared: N - 1 independent fair bits and their parity with X
-- head:   the head of boundary_information.py after N flips; a fragment is
-          the head together with k of the surroundings bits
-- copies: N copies of X, each flipped independently with probability 0.1
+- secret sharing: N - 1 independent fair bits and their parity with X
+- memory bit:     the memory bit H of boundary_information.py after N flips;
+                  a fragment is H together with k of the surroundings bits
+- repetition:     N copies of X, each flipped independently with probability
+                  0.1
 
 For each, the script computes exactly how much a fragment of k bits tells
 about X. By symmetry every fragment of the same size gives the same value, so
-the first k bits are used. It then rewrites the shared bits as running
+the first k bits are used. It then rewrites the secret-sharing bits as running
 parities, a reversible change of variables that mixes the bits, and shows that
 one of the new variables alone determines X.
 """
@@ -17,7 +18,7 @@ one of the new variables alone determines X.
 import numpy as np
 
 N = 20
-HEAD_FLIP = 0.05
+MEMORY_FLIP = 0.05
 COPY_NOISE = 0.1
 FRAGMENTS = (0, 1, 2, 5, 10, 15, 19, 20)
 
@@ -51,7 +52,7 @@ def low_bits(values, k):
     return values & ((1 << k) - 1)
 
 
-def shared_curve():
+def sharing_curve():
     index = np.arange(2**N)
     x, others = index & 1, index >> 1  # others: N - 1 fair bits
     prob = np.full(index.size, 2.0**-N)
@@ -72,16 +73,16 @@ def biased_states(flip):
     return prob, x, noise, ones
 
 
-def head_curve():
-    prob, x, surroundings, ones = biased_states(HEAD_FLIP)
-    head = x ^ (ones & 1)
+def memory_curve():
+    prob, x, surroundings, ones = biased_states(MEMORY_FLIP)
+    h = x ^ (ones & 1)
     return {
-        k: mutual_information(prob, x, head | (low_bits(surroundings, k) << 1))
+        k: mutual_information(prob, x, h | (low_bits(surroundings, k) << 1))
         for k in FRAGMENTS
     }
 
 
-def copies_curve():
+def repetition_curve():
     prob, x, noise, _ = biased_states(COPY_NOISE)
     curve = {}
     for k in FRAGMENTS:
@@ -91,24 +92,24 @@ def copies_curve():
 
 
 def main():
-    shared, prob, x, others, last = shared_curve()
+    sharing, prob, x, others, last = sharing_curve()
     curves = {
-        "shared (k bits)": shared,
-        "head (head and k bits)": head_curve(),
-        "copies (k bits)": copies_curve(),
+        "secret sharing (k bits)": sharing,
+        "memory bit (H and k bits)": memory_curve(),
+        "repetition (k bits)": repetition_curve(),
     }
     print(f"Information about X in bits, N = {N}")
     print("k".rjust(26) + "".join(f"{k:>7}" for k in FRAGMENTS))
     for name, curve in curves.items():
         print(f"{name:>26}" + "".join(f"{bits(curve[k]):>7.3f}" for k in FRAGMENTS))
 
-    shared_bits = [(others >> i) & 1 for i in range(N - 1)] + [last]
-    best_single = max(mutual_information(prob, x, bit) for bit in shared_bits)
+    sharing_bits = [(others >> i) & 1 for i in range(N - 1)] + [last]
+    best_single = max(mutual_information(prob, x, bit) for bit in sharing_bits)
     running = np.zeros_like(x)
-    for bit in shared_bits:
+    for bit in sharing_bits:
         running = running ^ bit
-    print(f"\nshared: best single original bit {best_single:.3f}")
-    print(f"shared: running parity of all {N} bits {mutual_information(prob, x, running):.3f}")
+    print(f"\nsecret sharing: best single original bit {best_single:.3f}")
+    print(f"secret sharing: running parity of all {N} bits {mutual_information(prob, x, running):.3f}")
 
 
 if __name__ == "__main__":

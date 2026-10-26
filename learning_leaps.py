@@ -1,6 +1,6 @@
-"""How much experience a learning reader needs, by how clues are spread over bits.
+"""SGD steps to learn sparse functions of bits, and the leap of each function.
 
-The reader is the network of learning_to_read.py: a two-layer ReLU network
+The learner is the network of learning_to_read.py: a two-layer ReLU network
 with random hidden biases, trained by stochastic gradient descent on fresh
 samples with the logistic loss. It sees N bits in {-1, +1} and must output
 X = f(bits), where f uses at most bits 0 to 4:
@@ -11,7 +11,8 @@ X = f(bits), where f uses at most bits 0 to 4:
 
 For each target the script first computes exactly
 
-- the fragment curve: the most information about X held by any k of the bits
+- the partial information plot: the most information about X held by any k
+  of the bits
 - the leaps: starting from no bits, the fewest further bits that together add
   information about X, taken group by group until X is determined
 
@@ -22,10 +23,10 @@ step moves the input of a hidden unit by about the same amount for every N;
 at N = N_REF this is the training of learning_to_read.py. A second table keeps
 the first-layer rate at RATE for every N.
 
-Last, for the parity, it compares the examples the network uses with those
-used by two readers that keep every example: one that keeps the sets of 3 bits
-consistent with all examples so far, and one that solves linear equations
-over GF(2), which finds the product of any set of bits.
+Last, for the parity, it compares the samples the network uses with those
+used by two methods that store every sample: hypothesis elimination, which
+keeps the sets of 3 bits consistent with all samples so far, and Gaussian
+elimination over GF(2), which finds the product of any set of bits.
 """
 
 import itertools
@@ -42,7 +43,7 @@ SIZES = (20, 40, 80, 160)
 TEST = 2000
 MAX_STEPS = 400_000
 SEEDS = 5
-READER_RUNS = 100
+ELIMINATION_RUNS = 100
 
 
 def majority(bits):
@@ -84,7 +85,7 @@ def exact_states(f, used):
     return states, f(states)
 
 
-def fragment_curve(states, x):
+def partial_information_plot(states, x):
     used = states.shape[1]
     return [
         max(information(states, x, s) for s in itertools.combinations(range(used), k))
@@ -179,8 +180,8 @@ def print_medians(names, medians):
             print(f"{name:>9}  {level:>5}{cells}{exponent:>10}")
 
 
-def candidates_reader(n, rng):
-    """Examples until one set of 3 bits is consistent with all examples."""
+def hypothesis_elimination(n, rng):
+    """Samples until one set of 3 bits is consistent with all samples."""
     sets = np.array(list(itertools.combinations(range(n), 3)))
     alive = np.ones(len(sets), dtype=bool)
     count = 0
@@ -191,8 +192,8 @@ def candidates_reader(n, rng):
     return count
 
 
-def equations_reader(n, rng):
-    """Examples until their bit patterns span GF(2)^n, which fixes any product."""
+def gaussian_elimination(n, rng):
+    """Samples until their bit patterns span GF(2)^n, which fixes any product."""
     basis = {}
     count = 0
     while len(basis) < n:
@@ -211,7 +212,7 @@ def main():
     print("Information about X in bits, from the best k bits, and the leaps")
     for name, (f, used) in TARGETS.items():
         states, x = exact_states(f, used)
-        curve = " ".join(f"{v:.3f}" for v in fragment_curve(states, x))
+        curve = " ".join(f"{v:.3f}" for v in partial_information_plot(states, x))
         print(f"{name:>9}: k = 0..{used}: {curve}   leaps {leaps(states, x)}")
 
     print(f"\nTraining steps until test accuracy reaches each level ({SEEDS} seeds)")
@@ -223,15 +224,15 @@ def main():
     fixed = measure(("majority", "parity"), scaled=False)
     print_medians(("majority", "parity"), fixed)
 
-    print(f"\nExamples used to learn the parity (readers: mean of {READER_RUNS} runs)")
-    print("     N  bits to name the set  candidates  equations  network (median)")
+    print(f"\nSamples used to learn the parity (eliminations: mean of {ELIMINATION_RUNS} runs)")
+    print("     N  log2 C(N, 3)  hypothesis elimination  Gaussian elimination  network (median)")
     rng = np.random.default_rng(0)
     for n in SIZES:
-        candidates = np.mean([candidates_reader(n, rng) for _ in range(READER_RUNS)])
-        equations = np.mean([equations_reader(n, rng) for _ in range(READER_RUNS)])
+        hypothesis = np.mean([hypothesis_elimination(n, rng) for _ in range(ELIMINATION_RUNS)])
+        gaussian = np.mean([gaussian_elimination(n, rng) for _ in range(ELIMINATION_RUNS)])
         network = medians["parity", n][-1] * BATCH
         bits = math.log2(math.comb(n, 3))
-        print(f"{n:>6}  {bits:>20.1f}  {candidates:>10.1f}  {equations:>9.1f}  {network:>16.0f}")
+        print(f"{n:>6}  {bits:>12.1f}  {hypothesis:>22.1f}  {gaussian:>20.1f}  {network:>16.0f}")
 
 
 if __name__ == "__main__":
