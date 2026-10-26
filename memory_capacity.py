@@ -79,7 +79,7 @@ def run(kind, name, d, n, seed):
         w1 -= RATE * h.T @ grad_hidden
         b1 -= RATE * grad_hidden.sum(axis=0)
         if kind == "learned":
-            # every bit stays written at strength 1; only its direction is learned
+        # every bit stays written at the same strength; only how it is spread is learned
             w = unit_columns(w - RATE * grad_h.T @ bits)
         if step == next_check:
             # check about every 2% of the steps so far
