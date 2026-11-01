@@ -56,7 +56,7 @@ def shared_gradient(a, w, grad_w):
 
 
 def run(kind, memory_rate, name, where, noise, seed, steps=MAX_STEPS):
-    """Steps until test accuracy first reaches LEVEL (None if never), the best
+    """Steps until validation accuracy first reaches LEVEL (None if never), the best
     accuracy, and the share of the squared input weights on the 3 bits at the end.
     Labels are random if name is None."""
     positions = WHERE[where]
@@ -141,8 +141,8 @@ def main():
         results = dict(zip(jobs, pool.starmap(run, jobs, chunksize=1)))
         drift = dict(zip(drift_jobs, pool.starmap(run, drift_jobs, chunksize=1)))
 
-    print(f"N = d = {N}. Median steps until test accuracy {LEVEL} ({SEEDS} seeds);")
-    print(f"<a: some run did not reach it in {MAX_STEPS} steps, and a is the best accuracy of any run")
+    print(f"N = d = {N}. Median steps until validation accuracy {LEVEL} ({SEEDS} seeds);")
+    print(f"NR:a: at least one run did not reach it in {MAX_STEPS} steps; a is the best accuracy across runs")
     print("   target  noise  memory              " + "".join(f"{where:>10}" for where in WHERE))
     for name in TARGETS:
         for noise in NOISES:
@@ -151,7 +151,7 @@ def main():
                 for where in WHERE:
                     runs = [results[kind, memory_rate, name, where, noise, seed] for seed in range(SEEDS)]
                     steps = [r[0] for r in runs]
-                    cell = f"<{max(r[1] for r in runs):.2f}" if None in steps else f"{np.median(steps):.0f}"
+                    cell = f"NR:{max(r[1] for r in runs):.2f}" if None in steps else f"{np.median(steps):.0f}"
                     cells += f"{cell:>10}"
                 print(f"{name:>9}  {noise:>5}  {label(kind, memory_rate):<20}{cells}")
 

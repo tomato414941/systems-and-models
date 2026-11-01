@@ -79,7 +79,7 @@ def memory_states(bits, memory):
 
 
 def steps_to_levels(f, n, seed, levels, scale=None):
-    """Training steps until test accuracy first reaches each level (None if never).
+    """Training steps until validation accuracy first reaches each level (None if never).
 
     With scale, the network reads the bits multiplied by scale. Without it, the
     network reads the last state of an RNN trained along with it.
@@ -198,7 +198,7 @@ def main():
         fading = dict(zip(fading_jobs, pool.starmap(fading_run, fading_jobs, chunksize=1)))
         curves = dict(zip(curve_jobs, pool.starmap(memory_curve, curve_jobs)))
 
-    print(f"Fading memory, N = {FADING_N}: steps until test accuracy 0.95 ({SEEDS} seeds),")
+    print(f"Fading memory, N = {FADING_N}: steps until validation accuracy 0.95 ({SEEDS} seeds),")
     print("for the time points k, k + 1, k + 2 steps before the end")
     for name in ("majority", "parity"):
         for rho in RHOS:
@@ -214,7 +214,7 @@ def main():
             ratio = "-" if None in row else f"{row[-1] / row[0]:.1f}"
             print(f"{name:>9}   {rho:.1f}" + "".join(f"{cell(v):>9}" for v in row) + f"{ratio:>17}")
 
-    print(f"\nTime points spread over N steps: steps until test accuracy reaches each level ({SEEDS} seeds)")
+    print(f"\nTime points spread over N steps: steps until validation accuracy reaches each level ({SEEDS} seeds)")
     for name in SPREAD:
         print(f"{name:>9}: time points " + "; ".join(
             f"N = {n}: " + ", ".join(str(p) for p in spread_positions(name, n)) for n in SIZES

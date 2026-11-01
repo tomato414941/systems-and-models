@@ -33,7 +33,7 @@ def parity_task(hidden):
 
 
 def steps_to_learn(task, seed, random_bias=True):
-    """Training steps until test accuracy reaches TARGET, or None."""
+    """Training steps until validation accuracy reaches TARGET, or None."""
     rng = np.random.default_rng(seed)
     w1 = rng.standard_normal((N, WIDTH)) / np.sqrt(N)
     b1 = rng.standard_normal(WIDTH) if random_bias else np.zeros(WIDTH)
@@ -74,7 +74,7 @@ def main():
         for k in (1, 2, 3, 4, 5)
     ]
     selected = sys.argv[1:] or [name for name, _, _ in cases] + ["zero bias"]
-    print(f"Steps until test accuracy {TARGET} (N = {N}, {SEEDS} seeds, limit {MAX_STEPS})")
+    print(f"Steps until validation accuracy {TARGET} (N = {N}, {SEEDS} seeds, limit {MAX_STEPS})")
     for name, task, bits in cases:
         if name in selected:
             report(name, task, choice_bits=bits)

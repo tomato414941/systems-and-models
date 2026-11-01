@@ -52,7 +52,7 @@ def memory_curve(memory, rng):
 def train(name, seed, learn_memory, steps):
     """Train the readout, and the RNN if learn_memory, on the target name (random
     labels if None). Returns the memory curve at each of CHECKS if learn_memory,
-    otherwise the steps until test accuracy first reaches each level and the best
+    otherwise the steps until validation accuracy first reaches each level and the best
     accuracy."""
     rng = np.random.default_rng(seed)
     w1, b1, w2, memory = initial_parameters(rng, HIDDEN, True)
@@ -131,7 +131,7 @@ def main():
             mean = np.mean([results[name, seed, True, CHECKS[-1]][check] for seed in range(SEEDS)], axis=0)
             print(f"    step {check:>6}: " + " ".join(f"{v:>5.2f}" for v in mean))
 
-    print(f"\nRNN kept at its initial weights: steps until test accuracy {LEVELS[0]} / {LEVELS[1]},")
+    print(f"\nRNN kept at its initial weights: steps until validation accuracy {LEVELS[0]} / {LEVELS[1]},")
     print(f"and the best accuracy in {FROZEN_STEPS} steps")
     for name in ("parity", "majority"):
         runs = [results[name, seed, False, FROZEN_STEPS] for seed in range(SEEDS)]

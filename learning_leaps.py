@@ -84,7 +84,7 @@ def leaps(states, x):
 
 
 def steps_to_levels(f, n, seed, scaled=True):
-    """Training steps until test accuracy first reaches each level (None if never)."""
+    """Training steps until validation accuracy first reaches each level (None if never)."""
     rng = np.random.default_rng(seed)
     first_rate = RATE * N_REF / n if scaled else RATE
     w1 = rng.standard_normal((n, WIDTH)) / np.sqrt(n)
@@ -188,7 +188,7 @@ def main():
         curve = " ".join(f"{v:.3f}" for v in partial_information_plot(states, x))
         print(f"{name:>9}: k = 0..{used}: {curve}   leaps {leaps(states, x)}")
 
-    print(f"\nTraining steps until test accuracy reaches each level ({SEEDS} seeds)")
+    print(f"\nTraining steps until validation accuracy reaches each level ({SEEDS} seeds)")
     medians = measure(TARGETS, scaled=True)
     print("\nMedian steps, and the exponent a of steps ~ N^a")
     print_medians(TARGETS, medians)

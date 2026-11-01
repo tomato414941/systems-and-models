@@ -56,7 +56,7 @@ def input_weights(log_size, angle, u):
 
 
 def run(memory_rate, name, where, noise, seed, steps=MAX_STEPS):
-    """Steps until test accuracy first reaches LEVEL (None if never), the best
+    """Steps until validation accuracy first reaches LEVEL (None if never), the best
     accuracy, and the share of the squared input weights on the 3 bits at the end.
     Labels are random if name is None."""
     positions = WHERE[where]
@@ -132,8 +132,8 @@ def main():
     print("Largest share of the squared input weights on the 3 bits with a normal A (0.15 if equal)")
     print("  " + "   ".join(f"{where}: {largest_share(p):.3f}" for where, p in WHERE.items()))
 
-    print(f"\nN = d = {N}. Median steps until test accuracy {LEVEL} ({SEEDS} seeds), and the median share")
-    print(f"on the 3 bits at the end; <a: some run did not reach it in {MAX_STEPS} steps, a the best accuracy")
+    print(f"\nN = d = {N}. Median steps until validation accuracy {LEVEL} ({SEEDS} seeds), and the median share")
+    print(f"on the 3 bits at the end; NR:a: at least one run did not reach it in {MAX_STEPS} steps, a the best accuracy across runs")
     print("   target  noise  rate " + "".join(f"{where:>16}" for where in WHERE))
     for name in TARGETS:
         for noise in NOISES:
@@ -142,7 +142,7 @@ def main():
                 for where in WHERE:
                     runs = [results[memory_rate, name, where, noise, seed] for seed in range(SEEDS)]
                     steps = [r[0] for r in runs]
-                    cell = f"<{max(r[1] for r in runs):.2f}" if None in steps else f"{np.median(steps):.0f}"
+                    cell = f"NR:{max(r[1] for r in runs):.2f}" if None in steps else f"{np.median(steps):.0f}"
                     cells += f"{cell + f' ({np.median([r[2] for r in runs]):.2f})':>16}"
                 print(f"{name:>9}  {noise:>5}  {memory_rate:<5}{cells}")
 

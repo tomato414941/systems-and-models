@@ -70,7 +70,7 @@ def bayes_accuracy(name, strength, noise, rng):
 
 
 def run(kind, name, noise, seed):
-    """Steps until test accuracy first reaches each level, the best accuracy, and
+    """Steps until validation accuracy first reaches each level, the best accuracy, and
     the share of the squared input weights on the 3 bits at the end."""
     rng = np.random.default_rng(seed)
     w = initial_memory(kind, rng)
@@ -118,7 +118,7 @@ def run(kind, name, noise, seed):
 def cell(runs, i):
     steps = [r[0][i] for r in runs]
     if None in steps:
-        return f"<{max(r[1] for r in runs):.2f}"
+        return f"NR:{max(r[1] for r in runs):.2f}"
     return f"{np.median(steps):.0f}"
 
 
@@ -147,8 +147,8 @@ def main():
         )
         print(f"{name:>9}  {cells}")
 
-    print(f"\nMedian steps until test accuracy {LEVELS[0]} / {LEVELS[1]} ({SEEDS} seeds);")
-    print("<a: some run never reached the level, and a is the best accuracy of any run")
+    print(f"\nMedian steps until validation accuracy {LEVELS[0]} / {LEVELS[1]} ({SEEDS} seeds);")
+    print("NR:a: at least one run did not reach the level; a is the best accuracy across runs")
     print("   target   memory" + "".join(f"{f'noise {s}':>18}" for s in NOISES))
     for name in TARGETS:
         for kind in KINDS:
