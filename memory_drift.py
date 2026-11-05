@@ -49,9 +49,9 @@ def memory_curve(memory, rng):
     return curve
 
 
-def train(name, seed, learn_memory, steps):
+def train(name, seed, learn_memory, steps, measure=memory_curve):
     """Train the readout, and the RNN if learn_memory, on the target name (random
-    labels if None). Returns the memory curve at each of CHECKS if learn_memory,
+    labels if None). Returns measure(memory, rng) at each of CHECKS if learn_memory,
     otherwise the steps until validation accuracy first reaches each level and the best
     accuracy."""
     rng = np.random.default_rng(seed)
@@ -69,7 +69,7 @@ def train(name, seed, learn_memory, steps):
     next_check = 1
     for step in range(steps + 1):
         if learn_memory and step in CHECKS:
-            curves[step] = memory_curve(memory, curve_rng)
+            curves[step] = measure(memory, curve_rng)
         if step == steps:
             break
         bits = rng.choice((-1.0, 1.0), (BATCH, N))
