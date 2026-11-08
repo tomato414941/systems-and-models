@@ -1,6 +1,6 @@
 """SGD steps to learn majority and parity of 3 of N bits read through a linear RNN
 with a diagonal complex recurrence, whose input weight of the bit k steps back is
-lambda**k u elementwise (section 11.8 of invariants.md). Takes about 3 minutes on
+lambda**k u elementwise (section 11.8 of invariants.md). Takes about 10 minutes on
 8 cores.
 """
 
@@ -46,6 +46,18 @@ def largest_share(positions):
         norms = r ** (2.0 * POWERS)
         shares.append(norms[list(positions)].sum() / norms.sum())
     return max(shares)
+
+
+def accuracy_bound(share, noise):
+    """Upper bounds on the accuracy of any readout of majority and of parity of 3 bits
+    whose squared input weights add up to share * N, under Gaussian noise of standard
+    deviation noise. Even given the other bits, two inputs that differ only in bit k
+    give states 2 |w_k| apart, and no readout tells them apart with error below
+    Q(|w_k| / noise); pairing the inputs of the two labels this way bounds the error."""
+    # the bound on the error is smallest when the 3 squared weights are equal
+    q = 0.5 * math.erfc(math.sqrt(share * N / 3) / noise / math.sqrt(2))
+    # majority: 3 of the 4 pairs, each of probability 1/4, differ in one bit; parity: all 4
+    return 1 - 0.75 * q, 1 - q
 
 
 def input_weights(log_size, angle, u):
@@ -129,8 +141,12 @@ def main():
         results = dict(zip(jobs, pool.starmap(run, jobs, chunksize=1)))
         drift = dict(zip(drift_jobs, pool.starmap(run, drift_jobs, chunksize=1)))
 
-    print("Largest share of the squared input weights on the 3 bits with a normal A (0.15 if equal)")
-    print("  " + "   ".join(f"{where}: {largest_share(p):.3f}" for where, p in WHERE.items()))
+    noise = max(NOISES)
+    print("Largest share of the squared input weights on the 3 bits with a normal A (0.15 if equal),")
+    print(f"and the upper bounds it gives on the accuracy of any readout of majority / parity, noise {noise}")
+    for where, positions in WHERE.items():
+        share = largest_share(positions)
+        print(f"  {where:>6}: {share:.3f}, " + " / ".join(f"{b:.3f}" for b in accuracy_bound(share, noise)))
 
     print(f"\nN = d = {N}. Median steps until validation accuracy {LEVEL} ({SEEDS} seeds), and the median share")
     print(f"on the 3 bits at the end; NR:a: at least one run did not reach it in {MAX_STEPS} steps, a the best accuracy across runs")
