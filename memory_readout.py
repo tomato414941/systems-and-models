@@ -3,6 +3,7 @@
 Compare affine least squares with RBF kernel ridge regression, using raw and
 whitened states. Select kernel settings on validation data, then evaluate once
 on separate test data. All transformations are fitted on training states only.
+Also measure how far the last state moves when each of these bits is flipped.
 Only NumPy is required; the kernel fits have quadratic memory cost in --train.
 """
 
@@ -34,6 +35,19 @@ def encode(bits, memory):
         memory_states(bits[start:start + 512], memory)[-1]
         for start in range(0, len(bits), 512)
     ])
+
+
+def influence(bits, memory):
+    """Median and smallest distance the last state moves when the bit at each lag is flipped."""
+    last = encode(bits, memory)
+    medians, smallest = [], []
+    for lag in LAGS:
+        flipped = bits.copy()
+        flipped[:, N - 1 - lag] *= -1
+        moved = np.linalg.norm(encode(flipped, memory) - last, axis=1)
+        medians.append(float(np.median(moved)))
+        smallest.append(float(moved.min()))
+    return {"median": medians, "smallest": smallest}
 
 
 def transform_states(states, whiten=False):
@@ -143,7 +157,7 @@ def run_seed(job):
     for checkpoint in (0, steps):
         print(f"Seed {seed}: fitting readouts at step {checkpoint}", flush=True)
         states = [encode(value, snapshots[checkpoint]) for value in bits]
-        results[str(checkpoint)] = compare(states, labels)
+        results[str(checkpoint)] = {**compare(states, labels), "influence": influence(bits[2], snapshots[checkpoint])}
     return {"seed": seed, "checkpoints": results}
 
 
@@ -195,6 +209,11 @@ def main():
             r2 = np.mean([row["r2"] for row in rows], axis=0)
             accuracy = np.mean([row["accuracy"] for row in rows], axis=0)
             print(f"  {name:<14}" + "  ".join(f"{r:.3f} / {a:.3f}" for r, a in zip(r2, accuracy)))
+        moved = [run["checkpoints"][str(checkpoint)]["influence"] for run in result["runs"]]
+        median = np.mean([row["median"] for row in moved], axis=0)
+        smallest = np.min([row["smallest"] for row in moved], axis=0)
+        print("  distance the state moves when the bit is flipped, median (smallest over all runs):")
+        print("                " + "  ".join(f"{m:.1e} ({s:.1e})" for m, s in zip(median, smallest)))
     if args.output:
         args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
 
