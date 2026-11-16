@@ -1,7 +1,7 @@
 """SGD steps to learn majority and parity of 3 of N bits read through a linear RNN
 whose recurrent weights A and input weights u are shared by all time steps, so
 that the input weight of the bit k steps back is A**k u (section 11.7 of
-invariants.md). Takes about 20 minutes on 8 cores.
+invariants.md). Takes about 30 minutes on 8 cores.
 """
 
 import math
