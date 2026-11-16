@@ -1,5 +1,5 @@
 """SGD steps to learn majority and parity of 3 of N bits read through a memory of
-d dimensions (section 11.5 of invariants.md). Takes about 5 minutes on 8 cores.
+d dimensions (section 11.5 of invariants.md). Takes about 7 minutes on 8 cores.
 """
 
 import math

@@ -1,6 +1,6 @@
 """SGD steps to learn majority and parity of 3 of N bits read through a noisy
 memory whose input weights have a fixed total norm (section 11.6 of
-invariants.md). Takes about 2 minutes on 8 cores.
+invariants.md). Takes about 5 minutes on 8 cores.
 """
 
 import math

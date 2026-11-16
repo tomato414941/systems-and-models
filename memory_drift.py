@@ -1,6 +1,6 @@
 """How much the RNN of section 11.3 keeps of old bits while it is trained, and
 whether its readout learns when the RNN is kept at its initial weights (section
-11.7 of invariants.md). Takes about 15 minutes on 8 cores.
+11.7 of invariants.md). Takes about 25 minutes on 8 cores.
 """
 
 import math

@@ -1,5 +1,5 @@
 """SGD steps to learn sparse functions of bits, and the leap of each function
-(section 10.3 of invariants.md). Takes about 5 minutes.
+(section 10.3 of invariants.md). Takes about 15 minutes.
 """
 
 import itertools

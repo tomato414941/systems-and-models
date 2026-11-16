@@ -5,6 +5,7 @@ whitened states. Select kernel settings on validation data, then evaluate once
 on separate test data. All transformations are fitted on training states only.
 Also measure how far the last state moves when each of these bits is flipped.
 Only NumPy is required; the kernel fits have quadratic memory cost in --train.
+Takes about 2 minutes with the defaults, which use 3 processes.
 """
 
 import argparse

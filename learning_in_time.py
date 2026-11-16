@@ -1,5 +1,5 @@
 """SGD steps to learn functions of bits seen one per time step, through a fading
-memory or an RNN (section 11.3 of invariants.md). Takes about 70 minutes on 8
+memory or an RNN (section 11.3 of invariants.md). Takes about 50 minutes on 8
 cores.
 
 The fading memory is computed as a network that sees all bits at once, each

@@ -1,5 +1,5 @@
 """SGD steps a two-layer network needs to decode one bit, by how the bit is encoded
-(section 9.2 of invariants.md). Takes about 30 seconds.
+(section 9.2 of invariants.md). Takes under a minute.
 """
 
 import math
